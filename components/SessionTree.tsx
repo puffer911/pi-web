@@ -608,9 +608,9 @@ const SessionRowView = memo(function SessionRowView({
     meta = formatShortRelativeTime(family.latestModified, locale, nowDate);
   }
 
-  // Archive (or restore) one click away: desktop only, never for a running
-  // family, which would come straight back.
-  const quickAction = layout === "desktop" && (context === "archive" || !status.running);
+  // Restore one click away in the archive view (desktop only); live sessions
+  // offer Archive through ⋯ only, so hovering shows ⋯ alone.
+  const quickAction = layout === "desktop" && context === "archive";
 
   const mainContent = (
     <>
@@ -668,7 +668,7 @@ const SessionRowView = memo(function SessionRowView({
       )}
       {!status.transient && (
         <span className="session-tree-actions">
-          {quickAction && (context === "archive" ? (
+          {quickAction && (
             <button
               type="button"
               className="session-tree-action session-tree-quick-action"
@@ -681,20 +681,7 @@ const SessionRowView = memo(function SessionRowView({
             >
               <RestoreIcon size={13} />
             </button>
-          ) : (
-            <button
-              type="button"
-              className="session-tree-action session-tree-quick-action"
-              aria-label={t("sidebar.archive")}
-              title={t("sidebar.archive")}
-              onClick={(event) => {
-                event.stopPropagation();
-                handlers.current.onArchiveFamily(family);
-              }}
-            >
-              <ArchiveIcon size={13} />
-            </button>
-          ))}
+          )}
           <button
             type="button"
             className={`session-tree-action session-tree-more-action${menuOpen ? " is-active" : ""}`}

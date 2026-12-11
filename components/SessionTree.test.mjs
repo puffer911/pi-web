@@ -168,7 +168,7 @@ test("a group's ⋯ shows its open menu; its + starts a session at once", () => 
   assert.equal(plus, '<button type="button" class="session-tree-group-action" aria-label="New session in app" title="New session in app">');
 });
 
-test("an idle session row shows its short time, branch and both actions", () => {
+test("an idle session row shows its short time, branch and ⋯ only", () => {
   const root = session("idle", { isWorktree: true, branch: "feat/rows" });
   const html = rowMarkup(render({ rows: [sessionRow(root)] }), "session:group:idle");
   assert.match(html, /^<div class="session-tree-row session-tree-session" style="top:0;height:28px" data-row-key="session:group:idle">/);
@@ -177,7 +177,8 @@ test("an idle session row shows its short time, branch and both actions", () => 
   // The branch keeps the upstream icon and type; the tooltip keeps the ⑂ glyph.
   assert.match(html, /<a class="session-tree-main" href="\?session=idle" title="[^"]*"><span class="session-tree-title">first idle<\/span><span class="session-tree-branch"><svg width="10" height="10"[^>]*class="session-tree-branch-icon" aria-hidden="true">[\s\S]*?<\/svg>feat\/rows<\/span><span class="session-tree-meta">5m<\/span><\/a>/);
   assert.match(html, /title="first idle\n3 msgs · 5 minutes ago · ⑂ feat\/rows"/);
-  assert.match(html, /class="session-tree-action session-tree-quick-action" aria-label="Archive" title="Archive"/);
+  // No archive quick action on hover: ⋯ alone (Archive lives in its menu).
+  assert.doesNotMatch(html, /aria-label="Archive"/);
   assert.match(html, /class="session-tree-action session-tree-more-action" aria-label="More actions" title="More actions" aria-haspopup="menu" aria-expanded="false"/);
   assert.doesNotMatch(html, /aria-current/);
 });
@@ -288,7 +289,9 @@ test("every saved row's title links to its session, encoded, in every context an
 test("pinned rows name their project and archived rows offer restore with the archive time", () => {
   const pinned = rowMarkup(render({ rows: [sessionRow(session("pin"), { context: "pinned" })] }), "session:pinned:pin");
   assert.match(pinned, /<span class="session-tree-meta"><span class="session-tree-project">app<\/span><\/span>/);
-  assert.match(pinned, /aria-label="Archive"/);
+  // Live (incl. pinned) rows show ⋯ alone; Archive lives in its menu.
+  assert.doesNotMatch(pinned, /aria-label="Archive"/);
+  assert.match(pinned, /aria-label="More actions"/);
 
   const archived = rowMarkup(render({
     rows: [sessionRow(session("old"), { context: "archive", archivedAt: NOW - 2 * 60 * MINUTE })],
